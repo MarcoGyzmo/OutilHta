@@ -813,7 +813,7 @@ canvas.fige{pointer-events:none;}
     <button class="tile" onclick="selectTab('access')"><span class="tnum">08</span><span class="tname">Accessoires HTA</span><span class="tdesc">CSD, CSE, E3UIC</span></button>
     <button class="tile" onclick="selectTab('couple')"><span class="tnum">09</span><span class="tname">Couples de serrage</span><span class="tdesc">Constructeur &amp; visserie</span></button>
     <button class="tile" onclick="selectTab('huile')"><span class="tnum">10</span><span class="tname">Analyse d'huile</span><span class="tdesc">DGA, furanes, PCB</span></button>
-    <button class="tile" onclick="selectTab('relais')"><span class="tnum">11</span><span class="tname">Relais de protection</span><span class="tdesc">C13-100/200, découplage, essais</span></button>
+    <button class="tile" onclick="selectTab('relais')"><span class="tnum">11</span><span class="tname">Relais de protection</span><span class="tdesc">Courbes, C13-100/200, essais</span></button>
     <button class="tile" onclick="selectTab('djbt')"><span class="tnum">12</span><span class="tname">Disjoncteur général BT</span><span class="tdesc">Masterpact, essais, réglages</span></button>
     <button class="tile" onclick="selectTab('secu')"><span class="tnum">13</span><span class="tname">Sécurité &amp; obligations</span><span class="tdesc">EPI, affichage, vérifications</span></button>
     <button class="tile" onclick="selectTab('isol')"><span class="tnum">14</span><span class="tname">Mesures d'isolement</span><span class="tdesc">Transfo, câbles, branchements</span></button>
@@ -1331,6 +1331,74 @@ canvas.fige{pointer-events:none;}
   <div class="panel" id="p-relais">
     <div class="card">
       <h2><span class="idx">11</span> Relais de protection</h2>
+      <p class="desc"><b>Courbe de déclenchement</b> — le temps attendu à chaque multiple du seuil, pour comparer à ce que tu mesures en injection. Constantes relevées sur la CEI 60255-151, l'IEEE C37.112 et la notice ABB pour la RI.</p>
+      <div class="pvgrid">
+        <div class="field">
+          <label>Courbe</label>
+          <select onchange="rcMaj('courbe', this.value)">
+            <optgroup label="Temps indépendant">
+              <option value="dt">Temps constant — DT</option>
+            </optgroup>
+            <optgroup label="CEI 60255-151">
+              <option value="sit" selected>Inverse — SIT</option>
+              <option value="vit">Très inverse — VIT</option>
+              <option value="lti">Long temps inverse — LTI</option>
+              <option value="eit">Extrêmement inverse — EIT</option>
+              <option value="sti">Court temps inverse — STI</option>
+            </optgroup>
+            <optgroup label="IEEE C37.112">
+              <option value="mi">Moderately Inverse</option>
+              <option value="ivi">Very Inverse</option>
+              <option value="iei">Extremely Inverse</option>
+            </optgroup>
+            <optgroup label="IAC — GE / Basler">
+              <option value="iacs">IAC Short Inverse</option>
+              <option value="iaci">IAC Inverse</option>
+              <option value="iacv">IAC Very Inverse</option>
+              <option value="iace">IAC Extremely Inverse</option>
+            </optgroup>
+            <optgroup label="Autres">
+              <option value="ri">RI — type ASEA / ABB</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field">
+          <label>Seuil Is, au primaire (A)</label>
+          <input type="text" inputmode="decimal" placeholder="ex. 120" oninput="rcMaj('is', this.value)">
+        </div>
+        <div class="field">
+          <label>Mode de réglage</label>
+          <select onchange="rcMaj('mode', this.value)">
+            <option value="tms">Multiplicateur du relais</option>
+            <option value="t10">Temps à 10·Is — réglage Sepam</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="rcLabelReg">TMS</label>
+          <input type="text" inputmode="decimal" placeholder="ex. 0,2" oninput="rcMaj('reg', this.value)">
+        </div>
+        <div class="field">
+          <label>Courant d'essai, au primaire (A)</label>
+          <input type="text" inputmode="decimal" placeholder="ex. 600" oninput="rcMaj('iessai', this.value)">
+        </div>
+        <div class="field">
+          <label>Rapport TC (x/1)</label>
+          <input type="text" inputmode="decimal" placeholder="ex. 200" oninput="rcMaj('tc', this.value)">
+        </div>
+      </div>
+      <div class="note" id="rcRes" style="border-left-color:var(--amber-dim);"></div>
+      <canvas id="rcCanvas" class="atcanvas" width="1000" height="620" style="margin-top:12px;"></canvas>
+      <div class="note" style="border-left-color:var(--muted); font-size:12px;">
+        <b>Ce qui n'est pas là.</b> La courbe <b>UIT</b> des Sepam et les courbes propres à certains
+        constructeurs : je n'ai pas trouvé leurs constantes sur une source vérifiable, donc elles ne
+        sont pas dans la liste. Relève-les sur la notice de ton relais et je les ajoute.
+        Les familles ci-dessus sont celles des normes elles-mêmes : un relais réglé sur une courbe
+        CEI ou IEEE utilise ces constantes-là, quelle que soit sa marque.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:14px;">Le mémo — référentiels, gammes et méthodes d'essai</h2>
       <p class="desc">Rôle des protections en NF C13-100 et NF C13-200, protections de découplage des installations de production, et méthode d'essai par injection.</p>
       <div class="field">
         <label>Sujet</label>
@@ -2348,6 +2416,7 @@ function selectTab(name){
   if(name === 'admin') ouvrirAdmin();
   if(name === 'compte') majCompteUI();
   if(name === 'info') majVersions();
+  if(name === 'relais') try{ rcRendre(); }catch(e){}
   if(name === 'pv') pvInit();
   if(name === 'consign') { try{ atInit(); }catch(e){ console.warn('attestation', e.message); } }
 }
@@ -3073,11 +3142,27 @@ async function sbFetch(chemin, options = {}, rejoue){
   return d;
 }
 async function sbInscription(email, motdepasse, nom, societe){
-  const res = await sbFetch('/auth/v1/signup', { method:'POST', body: JSON.stringify({ email, password: motdepasse }) });
-  if(!res.access_token) throw new Error("Compte créé. Connecte-toi avec ton email et ton mot de passe.");
+  // Le nom et la société partent dans les métadonnées du compte : si la
+  // ligne profils ne peut pas être créée tout de suite, le déclencheur de
+  // la base les retrouve là.
+  const res = await sbFetch('/auth/v1/signup', { method:'POST',
+    body: JSON.stringify({ email, password: motdepasse, data:{ nom: nom||'', societe: societe||'' } }) });
+  if(!res.access_token){
+    // Supabase n'a pas ouvert de session : confirmation d'email exigée.
+    // On tente la connexion — elle passe si la confirmation n'est pas
+    // réellement bloquante. Sinon on le dit, mais le compte, lui, existe.
+    try{ await sbConnexion(email, motdepasse); return true; }
+    catch(e){
+      throw new Error("Compte créé. Confirme l'email que tu viens de recevoir, puis reviens te connecter avec « J'ai déjà un accès ».");
+    }
+  }
   session = { access_token: res.access_token, refresh_token: res.refresh_token, user: res.user };
-  await sbFetch('/rest/v1/profils', { method:'POST', headers:{'Prefer':'return=minimal'},
-    body: JSON.stringify({ id: res.user.id, nom: nom||email, email: email, societe: societe||null }) });
+  // Le profil peut déjà exister, créé par le déclencheur : une erreur ici
+  // n'est pas une raison de faire échouer l'inscription.
+  try{
+    await sbFetch('/rest/v1/profils', { method:'POST', headers:{'Prefer':'return=minimal'},
+      body: JSON.stringify({ id: res.user.id, nom: nom||email, email: email, societe: societe||null }) });
+  }catch(e){}
   await sbChargerProfil(); LS.set('kitht-session', session);
   return true;
 }
@@ -3089,8 +3174,24 @@ async function sbConnexion(email, motdepasse){
   return true;
 }
 async function sbChargerProfil(){
-  const p = await sbFetch('/rest/v1/profils?id=eq.'+session.user.id+'&select=nom,email,societe,role');
-  if(p && p.length) session.profil = p[0];
+  const champs = '&select=nom,email,societe,role';
+  const p = await sbFetch('/rest/v1/profils?id=eq.'+session.user.id+champs);
+  if(p && p.length){ session.profil = p[0]; return; }
+  // Compte sans profil : inscription interrompue avant que la ligne soit
+  // écrite. On la crée maintenant — connecté, c'est le seul moment où la
+  // politique « creer son profil » l'autorise. Sans ça, la personne reste
+  // connectée mais sans identité : pas de tuile Déconnexion, pas d'accès.
+  const m = (session.user && (session.user.user_metadata || session.user.raw_user_meta_data)) || {};
+  const mail = (session.user && session.user.email) || '';
+  try{
+    await sbFetch('/rest/v1/profils', { method:'POST', headers:{'Prefer':'return=minimal'},
+      body: JSON.stringify({ id: session.user.id,
+        nom: (m.nom || '').trim() || mail.split('@')[0] || 'Sans nom',
+        email: mail || null,
+        societe: (m.societe || '').trim() || null }) });
+    const q = await sbFetch('/rest/v1/profils?id=eq.'+session.user.id+champs);
+    if(q && q.length) session.profil = q[0];
+  }catch(e){ /* la base refuse : on reste sans profil, l'écran compte le dira */ }
 }
 // Le jeton d'accès Supabase expire au bout d'une heure. Sans renouvellement,
 // l'utilisateur devait se reconnecter à chaque ouverture. On échange ici le
@@ -3226,7 +3327,18 @@ async function inscriptionBienvenue(){
       const nom=(document.getElementById('bNom').value||'').trim();
       const soc=(document.getElementById('bSociete').value||'').trim();
       if(!nom){ m.innerHTML='<span style="color:var(--red);">Indique ton nom.</span>'; return; }
-      await sbInscription(email, pass, nom, soc);
+      try{ await sbInscription(email, pass, nom, soc); }
+      catch(e){
+        // Compte déjà créé lors d'un essai précédent : si le mot de passe
+        // est le bon, on connecte au lieu de renvoyer une erreur sèche.
+        if(/already registered|already exists|user_already_exists/i.test(e.message || '')){
+          m.innerHTML='<span style="color:var(--muted);">Ce compte existe déjà, je te connecte…</span>';
+          try{ await sbConnexion(email, pass); }
+          catch(e2){
+            throw new Error("Tu as déjà un accès avec cet email, mais ce mot de passe ne correspond pas. Passe par « J'ai déjà un accès », ou demande-moi de réinitialiser.");
+          }
+        } else throw e;
+      }
     }
     document.getElementById('ecranBienvenue').style.display='none';
     m.innerHTML='<span style="color:var(--muted);">Chargement des données…</span>';
@@ -3275,10 +3387,10 @@ function accesAutorise(){
 function majTuileDeco(){
   const t=document.getElementById('tuileDeco');
   if(!t) return;
-  if(session && session.profil){
+  if(session){
     t.style.display='';
     const n=document.getElementById('tuileDecoNom');
-    if(n) n.textContent = session.profil.nom || 'Fermer la session';
+    if(n) n.textContent = (session.profil && session.profil.nom) || 'Fermer la session';
   } else t.style.display='none';
 }
 function deconnexionTuile(){
@@ -3291,10 +3403,18 @@ function deconnexionTuile(){
 function majCompteUI(){
   const z=document.getElementById('compteRes');
   if(!z) return;
-  if(!session || !session.profil){
+  if(!session){
     z.innerHTML='<div class="note" style="border-left-color:var(--muted);">'+
       "<b>Vous n'êtes pas connecté.</b> Aucune donnée personnelle n'est enregistrée à votre sujet."+
       '<div class="toolbar" style="margin-top:10px;"><button class="action" onclick="ouvrirBienvenue()">Créer mon accès ou me connecter</button></div></div>';
+    return;
+  }
+  if(!session.profil){
+    z.innerHTML='<div class="note" style="border-left-color:var(--red);">'+
+      '<b>Session ouverte, profil introuvable.</b> Le compte existe mais sa fiche n\'a pas été créée, '+
+      "l'accès restera limité. Déconnecte-toi et reconnecte-toi : l'outil essaie de la recréer. "+
+      "Si ça ne suffit pas, préviens l'administrateur avec ton email : "+
+      echapper((session.user && session.user.email) || '—') + '.</div>';
     return;
   }
   const p=session.profil;
@@ -3856,7 +3976,7 @@ loadBdd();
 // =====================================================================
 // RECHERCHE GLOBALE · RACCOURCIS · GARDE-FOU DE VERSION
 // =====================================================================
-const VERSION_PAGE = 'v58';
+const VERSION_PAGE = 'v61';
 function numVersion(v){ const n = parseInt(String(v).replace(/[^0-9]/g, ''), 10); return isNaN(n) ? 0 : n; }
 
 // D'où vient cette installation. Relevé tout de suite, avant que
@@ -4217,6 +4337,14 @@ function majVersions(){
 // Une entrée par version livrée, de la plus récente à la plus ancienne.
 // Trois ou quatre lignes suffisent : c'est un rappel, pas une notice.
 const NOUVEAUTES = {
+  v61: ["Un compte créé sans profil se répare tout seul à la connexion : la tuile Déconnexion et l'accès reviennent.",
+        "« Ce compte existe déjà » ne bloque plus : l'outil connecte directement si le mot de passe est le bon."],
+  v60: ["Ajout des quatre courbes IAC de GE et Basler, et du court temps inverse de la CEI.",
+        "Constantes vérifiées sur la notice GE 489 et sur la bibliothèque de protection EMTP, qui concordent."],
+  v59: ["Onglet 11 : le temps de déclenchement attendu à chaque multiple du seuil, et la courbe tracée.",
+        "Temps constant, CEI 60255-151 (SIT, VIT, LTI, EIT), IEEE C37.112 et courbe RI.",
+        "Réglage par TMS ou par le temps à 10·Is, comme sur les Sepam.",
+        "Nouvel essai dans le PV : déclenchement par injection, temps mesuré contre temps théorique."],
   v58: ["Sur iPhone, l'outil fabrique lui-même le PDF et l'envoie au partage : enregistre-le dans Fichiers ou envoie-le directement.",
         "L'onglet d'aperçu, qui ne savait ni imprimer ni revenir en arrière, est supprimé."],
   v57: ["L'onglet 18 s'ouvre sur trois entrées : nouvelle attestation, déconsignation, mes attestations.",
@@ -4398,7 +4526,7 @@ const PV_TYPES = {
       {k:'b6', l:'Bobines : essai de déclenchement'},
       {k:'b7', l:'Percuteur fusible : mécanisme de déclenchement'}
     ],
-    essais:[]
+    essais:['declenchement']
   },
 
   fusibles: {
@@ -4487,7 +4615,7 @@ const PV_TYPES = {
       {k:'d9', l:'Réglages du déclencheur relevés'},
       {k:'d10', l:'Verrouillages et sécurités de manœuvre'}
     ],
-    essais:['contact','reglages']
+    essais:['contact','reglages','declenchement']
   },
 
   autre: {
@@ -4600,6 +4728,35 @@ const PV_ESSAIS = {
     calc:'contact'
   },
 
+  declenchement: {
+    t:"Essai de déclenchement par injection",
+    objet:"Le relais est sollicité par injection de courant à plusieurs multiples de son seuil, et le temps de déclenchement mesuré est comparé au temps théorique de la courbe réglée. L'écart révèle une dérive du relais, une erreur de réglage ou une chaîne de déclenchement défaillante. Le temps théorique est calculé avec les constantes de la norme de la courbe : CEI 60255-151, IEEE C37.112 ou courbe RI.",
+    params:[
+      {k:'courbe', l:'Courbe', ty:'sel',
+       o:['','Temps constant — DT','Inverse — SIT','Très inverse — VIT','Long temps inverse — LTI',
+          'Extrêmement inverse — EIT','Court temps inverse — STI',
+          'Moderately Inverse','Very Inverse','Extremely Inverse',
+          'IAC Short Inverse','IAC Inverse','IAC Very Inverse','IAC Extremely Inverse',
+          'RI — type ASEA / ABB']},
+      {k:'is',    l:'Seuil Is au primaire (A)', ty:'num'},
+      {k:'reg',   l:'Réglage — TMS, TDM, K ou T', ty:'num'},
+      {k:'tc',    l:'Rapport TC (x/1)',         ty:'num'},
+      {k:'tol',   l:'Tolérance (%)',            ty:'num', def:'5'},
+      {k:'ansi',  l:'Fonction ANSI',            ty:'text', def:'51'},
+      {k:'ident', l:'Identifiant',              ty:'text'}
+    ],
+    lignes:[
+      {k:'m2',  l:'2 · Is'},
+      {k:'m5',  l:'5 · Is'},
+      {k:'m10', l:'10 · Is'}
+    ],
+    cols:[
+      {k:'inj', l:'Courant injecté (A)', ty:'num'},
+      {k:'val', l:'Temps mesuré (s)',    ty:'num'}
+    ],
+    calc:'declenchement'
+  },
+
   reglages: {
     t:"Réglages du déclencheur",
     objet:"Les réglages relevés sur l'appareil sont reportés tels quels, avec le seuil et la temporisation de chaque protection. Ils servent de référence à la prochaine intervention et permettent de vérifier la sélectivité avec l'amont et l'aval.",
@@ -4647,6 +4804,254 @@ function pvDateFr(iso){
   if(isNaN(d)) return String(iso);
   return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
 }
+// =====================================================================
+// COURBES DE DÉCLENCHEMENT
+// =====================================================================
+// Les constantes viennent de leur norme et sont reportées telles quelles.
+// CEI 60255-151 : t = TMS · k / ((I/Is)^α − 1)
+// IEEE C37.112  : t = TDM · [ A / ((I/Is)^p − 1) + B ],  TDM = TD / 7
+// IAC (GE)      : t = TD · [ A + B/(m−C) + D/(m−C)² + E/(m−C)³ ],  m = I/Is
+// RI (ASEA/ABB) : t = K / (0,339 − 0,236 / (I/Is))
+// Temps constant : t = T dès que I dépasse Is.
+const COURBES = [
+  {k:'dt',  n:'Temps constant', l:'Temps constant — DT', ty:'dt',
+   r:'Temporisation T (s)'},
+
+  {k:'sit', n:'CEI 60255-151', l:'Inverse — SIT',                ty:'cei', C:0.14, a:0.02},
+  {k:'vit', n:'CEI 60255-151', l:'Très inverse — VIT',           ty:'cei', C:13.5, a:1},
+  {k:'lti', n:'CEI 60255-151', l:'Long temps inverse — LTI',     ty:'cei', C:120,  a:1},
+  {k:'eit', n:'CEI 60255-151', l:'Extrêmement inverse — EIT',    ty:'cei', C:80,   a:2},
+  {k:'sti', n:'CEI 60255-151', l:'Court temps inverse — STI',    ty:'cei', C:0.05, a:0.04},
+
+  {k:'mi',  n:'IEEE C37.112', l:'Moderately Inverse',  ty:'ieee', A:0.0515, B:0.114,  p:0.02},
+  {k:'ivi', n:'IEEE C37.112', l:'Very Inverse',        ty:'ieee', A:19.61,  B:0.491,  p:2},
+  {k:'iei', n:'IEEE C37.112', l:'Extremely Inverse',   ty:'ieee', A:28.2,   B:0.1217, p:2},
+
+  {k:'iacs', n:'IAC — GE', l:'IAC Short Inverse',      ty:'iac', A:0.0428, B:0.0609, C:0.62, D:-0.0010, E:0.0221},
+  {k:'iaci', n:'IAC — GE', l:'IAC Inverse',            ty:'iac', A:0.2078, B:0.8630, C:0.80, D:-0.4180, E:0.1947},
+  {k:'iacv', n:'IAC — GE', l:'IAC Very Inverse',       ty:'iac', A:0.0900, B:0.7955, C:0.10, D:-1.2885, E:7.9586},
+  {k:'iace', n:'IAC — GE', l:'IAC Extremely Inverse',  ty:'iac', A:0.0040, B:0.6379, C:0.62, D:1.7872,  E:0.2461},
+
+  {k:'ri',  n:'Courbe RI', l:'RI — type ASEA / ABB', ty:'ri'}
+];
+function courbeDef(k){
+  return COURBES.filter(function(c){ return c.k === k; })[0] || null;
+}
+function courbeReglageNom(k){
+  const d = courbeDef(k); if(!d) return 'Réglage';
+  if(d.ty === 'dt')   return 'Temporisation T (s)';
+  if(d.ty === 'ieee') return 'TDM (TD / 7)';
+  if(d.ty === 'iac')  return 'Multiplicateur TD';
+  if(d.ty === 'ri')   return 'Multiplicateur K';
+  return 'TMS';
+}
+
+// Temps de déclenchement, en secondes, pour un multiple m = I / Is.
+// r est le réglage temporel propre à la famille. Renvoie null quand
+// l'appareil ne déclenche pas : courant sous le seuil, réglage absent.
+function courbeTemps(k, m, r){
+  const d = courbeDef(k);
+  if(!d || !(r > 0) || !(m > 1)) return null;
+  if(d.ty === 'dt')   return r;
+  if(d.ty === 'cei')  return r * d.C / (Math.pow(m, d.a) - 1);
+  if(d.ty === 'ieee') return r * (d.A / (Math.pow(m, d.p) - 1) + d.B);
+  if(d.ty === 'iac'){
+    const q = m - d.C;
+    if(!(q > 0)) return null;
+    return r * (d.A + d.B / q + d.D / (q*q) + d.E / (q*q*q));
+  }
+  if(d.ty === 'ri'){
+    const q = 0.339 - 0.236 / m;
+    return q > 0 ? r / q : null;
+  }
+  return null;
+}
+// Les Sepam se règlent par le temps à 10·Is, pas par un TMS : conversion
+// exacte, puisque le temps est proportionnel au réglage.
+function courbeReglageDepuisT10(k, t10){
+  const base = courbeTemps(k, 10, 1);
+  return (base && t10 > 0) ? t10 / base : null;
+}
+function courbeT10(k, r){ return courbeTemps(k, 10, r); }
+
+function fmtSec(t){
+  if(t == null || !isFinite(t)) return '—';
+  if(t >= 100) return t.toFixed(0) + ' s';
+  if(t >= 10)  return t.toFixed(1) + ' s';
+  if(t >= 1)   return t.toFixed(2) + ' s';
+  return (t * 1000).toFixed(0) + ' ms';
+}
+
+// ---------------------------------------------------------------------
+// Onglet 11 : le calculateur et le tracé
+// ---------------------------------------------------------------------
+const RC_MULT = [1.2, 1.5, 2, 3, 5, 7, 10, 15, 20];
+let RC = {courbe:'sit', is:'', mode:'tms', reg:'', iessai:'', tc:''};
+
+function rcMaj(champ, v){
+  RC[champ] = v;
+  if(champ === 'courbe'){
+    const e = document.getElementById('rcLabelReg');
+    if(e) e.textContent = courbeReglageNom(v);
+  }
+  rcRendre();
+}
+function rcReglage(){
+  const r = parseFloat(String(RC.reg).replace(',', '.'));
+  if(!isFinite(r) || r <= 0) return null;
+  return RC.mode === 't10' ? courbeReglageDepuisT10(RC.courbe, r) : r;
+}
+
+function rcRendre(){
+  const z = document.getElementById('rcRes'); if(!z) return;
+  const d = courbeDef(RC.courbe);
+  const r = rcReglage();
+  const is = parseFloat(String(RC.is).replace(',', '.'));
+  const tc = parseFloat(String(RC.tc).replace(',', '.'));
+
+  if(!d || r == null){
+    z.innerHTML = '<span class="atvide">Choisis une courbe et saisis le réglage temporel pour obtenir les temps.</span>';
+    rcDessiner();
+    return;
+  }
+
+  let h = '<table><thead><tr><th>Multiple de Is</th>' +
+    (isFinite(is) && is > 0 ? '<th>Courant primaire</th>' : '') +
+    '<th>Temps de déclenchement</th></tr></thead><tbody>';
+  RC_MULT.forEach(function(m){
+    const t = courbeTemps(RC.courbe, m, r);
+    h += '<tr><td>' + m.toString().replace('.', ',') + ' · Is</td>' +
+      (isFinite(is) && is > 0 ? '<td>' + Math.round(is * m) + ' A</td>' : '') +
+      '<td><b>' + fmtSec(t) + '</b></td></tr>';
+  });
+  h += '</tbody></table>';
+
+  // le point d'essai
+  const ie = parseFloat(String(RC.iessai).replace(',', '.'));
+  if(isFinite(ie) && ie > 0 && isFinite(is) && is > 0){
+    const m = ie / is;
+    const t = courbeTemps(RC.courbe, m, r);
+    h += '<div class="note" style="border-left-color:var(--amber); margin-top:12px;">' +
+      '<b>Point d\'essai</b><br>' + Math.round(ie) + ' A sur un seuil de ' + Math.round(is) +
+      ' A, soit <b>' + m.toFixed(2).replace('.', ',') + ' · Is</b> — temps attendu <b>' + fmtSec(t) + '</b>.' +
+      (isFinite(tc) && tc > 0 ? '<br>Au secondaire du TC ' + Math.round(tc) + '/1 : injecter <b>' +
+        (ie / tc).toFixed(2).replace('.', ',') + ' A</b>.' : '') +
+      (m <= 1 ? '<br><span style="color:var(--red);">Sous le seuil : l\'appareil ne déclenche pas.</span>' : '') +
+      '</div>';
+  }
+
+  const t10 = courbeT10(RC.courbe, r);
+  h += '<p class="desc" style="margin-top:10px;">' + echapper(d.n) + ' · ' + echapper(d.l) +
+    (d.ty === 'cei'  ? ' — k = ' + d.C + ', α = ' + d.a : '') +
+    (d.ty === 'ieee' ? ' — A = ' + d.A + ', B = ' + d.B + ', p = ' + d.p : '') +
+    (d.ty === 'iac'  ? ' — A = ' + d.A + ', B = ' + d.B + ', C = ' + d.C + ', D = ' + d.D + ', E = ' + d.E : '') +
+    (d.ty === 'ri'   ? ' — 0,339 et 0,236' : '') +
+    '. Réglage retenu : ' + r.toFixed(3).replace('.', ',') +
+    (t10 ? ' · temps à 10·Is = ' + fmtSec(t10) : '') + '.</p>';
+  z.innerHTML = h;
+  rcDessiner();
+}
+
+// Tracé temps/courant en échelles logarithmiques. La courbe choisie
+// ressort, les autres de la même norme restent en gris pour comparer.
+function rcDessiner(){
+  const cv = document.getElementById('rcCanvas'); if(!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+
+  const ML = 86, MR = 26, MT = 26, MB = 56;
+  const x0 = ML, x1 = W - MR, y0 = MT, y1 = H - MB;
+  const mMin = 1.1, mMax = 30, tMin = 0.01, tMax = 1000;
+  const px = function(m){ return x0 + (Math.log10(m) - Math.log10(mMin)) /
+    (Math.log10(mMax) - Math.log10(mMin)) * (x1 - x0); };
+  const py = function(t){ return y1 - (Math.log10(t) - Math.log10(tMin)) /
+    (Math.log10(tMax) - Math.log10(tMin)) * (y1 - y0); };
+
+  ctx.lineCap = 'round'; ctx.textBaseline = 'middle';
+  function trait(a, b, c, d2){ ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d2); ctx.stroke(); }
+
+  // grille
+  ctx.font = '12px -apple-system, Helvetica, Arial, sans-serif';
+  ctx.lineWidth = 1;
+  for(let dec = -2; dec <= 3; dec++){
+    for(let u = 1; u <= 9; u++){
+      const t = u * Math.pow(10, dec);
+      if(t < tMin || t > tMax) continue;
+      const y = py(t);
+      ctx.strokeStyle = (u === 1) ? '#c9c9c9' : '#ededed';
+      trait(x0, y, x1, y);
+      if(u === 1){
+        ctx.fillStyle = '#555'; ctx.textAlign = 'right';
+        ctx.fillText(t >= 1 ? t + ' s' : (t * 1000) + ' ms', x0 - 8, y);
+      }
+    }
+  }
+  [1.2, 1.5, 2, 3, 4, 5, 7, 10, 15, 20, 30].forEach(function(m){
+    if(m < mMin || m > mMax) return;
+    const x = px(m);
+    ctx.strokeStyle = (m === 1.2 || m === 2 || m === 10) ? '#c9c9c9' : '#ededed';
+    trait(x, y0, x, y1);
+    ctx.fillStyle = '#555'; ctx.textAlign = 'center';
+    ctx.fillText(String(m).replace('.', ','), x, y1 + 18);
+  });
+  ctx.strokeStyle = '#8a8a8a'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  ctx.fillStyle = '#444'; ctx.textAlign = 'center';
+  ctx.font = '600 12px -apple-system, Helvetica, Arial, sans-serif';
+  ctx.fillText('Multiple du seuil  I / Is', (x0 + x1) / 2, y1 + 40);
+  ctx.save();
+  ctx.translate(20, (y0 + y1) / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Temps de déclenchement', 0, 0);
+  ctx.restore();
+
+  const r = rcReglage();
+  if(r == null) return;
+  const d = courbeDef(RC.courbe); if(!d) return;
+
+  function tracer(k, coul, ep){
+    ctx.strokeStyle = coul; ctx.lineWidth = ep;
+    ctx.beginPath();
+    let debut = true;
+    for(let i = 0; i <= 260; i++){
+      const m = Math.pow(10, Math.log10(mMin) + (Math.log10(mMax) - Math.log10(mMin)) * i / 260);
+      const t = courbeTemps(k, m, r);
+      if(t == null || t < tMin || t > tMax){ debut = true; continue; }
+      const X = px(m), Y = py(t);
+      if(debut){ ctx.moveTo(X, Y); debut = false; } else ctx.lineTo(X, Y);
+    }
+    ctx.stroke();
+  }
+
+  // les voisines de la même norme, pour situer
+  COURBES.forEach(function(c){
+    if(c.k !== RC.courbe && c.n === d.n) tracer(c.k, '#d2d2d2', 1.4);
+  });
+  tracer(RC.courbe, '#c2410c', 2.6);
+
+  // le point d'essai
+  const is = parseFloat(String(RC.is).replace(',', '.'));
+  const ie = parseFloat(String(RC.iessai).replace(',', '.'));
+  if(isFinite(is) && is > 0 && isFinite(ie) && ie > 0){
+    const m = ie / is, t = courbeTemps(RC.courbe, m, r);
+    if(t != null && m >= mMin && m <= mMax && t >= tMin && t <= tMax){
+      const X = px(m), Y = py(t);
+      ctx.strokeStyle = '#1b5e20'; ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      trait(x0, Y, X, Y); trait(X, Y, X, y1);
+      ctx.setLineDash([]);
+      ctx.lineWidth = 2.2;
+      trait(X - 7, Y - 7, X + 7, Y + 7); trait(X - 7, Y + 7, X + 7, Y - 7);
+    }
+  }
+
+  // repère de la courbe tracée
+  ctx.fillStyle = '#c2410c'; ctx.textAlign = 'left';
+  ctx.font = '600 12px -apple-system, Helvetica, Arial, sans-serif';
+  ctx.fillText(d.l, x0 + 10, y0 + 14);
+}
+
 // =====================================================================
 // IMPRESSION
 // =====================================================================
@@ -5152,6 +5557,17 @@ function pvResultats(eq, ek){
       const lim = pvNombre(P.limite);
       if(v != null && lim != null) o.verdict = v <= lim;
     }
+    else if(def.calc === 'declenchement'){
+      // le multiple vient du courant injecté s'il est saisi, sinon du libellé
+      const is = pvNombre(P.is), reg = pvNombre(P.reg), tol = pvNombre(P.tol);
+      const inj = pvNombre(row.inj);
+      const m = (inj != null && is) ? inj / is : parseFloat(li.l);
+      const ck = pvCourbeCle(P.courbe);
+      const th = (ck && reg != null && isFinite(m)) ? courbeTemps(ck, m, reg) : null;
+      if(th != null) o.theorique = th;
+      if(v != null && th) o.ecart = (v - th) / th * 100;
+      if(o.ecart != null && tol != null) o.verdict = Math.abs(o.ecart) <= tol;
+    }
     else if(def.calc === 'reglages'){
       const es = row.essai;
       if(es === 'Conforme') o.verdict = true;
@@ -5163,6 +5579,14 @@ function pvResultats(eq, ek){
   const juges = out.lignes.filter(function(x){ return x.verdict !== null; });
   if(juges.length) out.verdictGlobal = juges.every(function(x){ return x.verdict; });
   return out;
+}
+
+// Le PV enregistre le libellé de la courbe : on retrouve sa clé de calcul.
+function pvCourbeCle(libelle){
+  const t = String(libelle || '');
+  if(!t) return null;
+  const c = COURBES.filter(function(x){ return x.l === t; })[0];
+  return c ? c.k : null;
 }
 
 // Tension de plaque en volts : accepte « 5.5 kV », « 5500 », « 410 V »
